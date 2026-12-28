@@ -394,6 +394,17 @@ pub(super) fn wrapper_css(
          otherwise reads recipient 1. */\
          html[dir=rtl] :is(.hylki-rcpt-toggle,.hylki-date,\
          .hylki-folder,.hylki-rcpt div){{unicode-bidi:plaintext;}}\
+         /* Minimal reader: no ornamental sender circles or recipient pills. */\
+         .hylki-ava{{display:none;}}\
+         .hylki-msg.hylki-folded>.hylki-fbar{{padding-inline:16px;}}\
+         .hylki-rcpt,.hylki-emb-subject{{margin-inline-start:0;}}\
+         @media(max-width:620px){{.hylki-msg.hylki-folded>.hylki-fbar{{padding-inline:10px;}}.hylki-hdr-meta{{margin-inline-start:0;}}}}\
+         .hylki-rcpt-toggle{{background:none;font-size:0;line-height:0;padding:5px 7px;min-width:24px;min-height:22px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;}}\
+         .hylki-rcpt-toggle::before{{content:'';display:block;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);}}\
+         .hylki-rcpt-toggle.open{{background:none;}}\
+         .hylki-rcpt-toggle.open::before{{transform:translateY(2px) rotate(225deg);}}\
+         .hylki-rcpt-toggle:hover,.hylki-rcpt-toggle.open:hover{{background:color-mix(in srgb,currentColor 10%,transparent);}}\
+         .hylki-rcpt-toggle:focus-visible{{outline:2px solid currentColor;outline-offset:1px;}}\
          "
     )
 }

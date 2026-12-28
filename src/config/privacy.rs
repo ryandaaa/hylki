@@ -62,9 +62,9 @@ pub(crate) struct PrivacyFile {
     /// a hash of each sender's email to a third party).
     #[serde(default)]
     pub(crate) gravatar: bool,
-    /// Whether the colored avatars are drawn in the message list and the
-    /// reader (#29 — they cost horizontal room on a small screen).
-    #[serde(default = "default_on")]
+    /// Whether colored sender avatars are drawn in the message list.
+    /// Off by default in the minimal UI.
+    #[serde(default)]
     pub(crate) avatars: bool,
     /// Whether a sender's site icon may be fetched to fill their circle (#30).
     #[serde(default)]
@@ -185,8 +185,8 @@ pub(crate) struct PrivacyFile {
     #[serde(rename = "theme_switch_shown", default = "default_on")]
     pub(crate) theme_switch: bool,
     /// Whether the chip naming the message's account is shown above the
-    /// subject in the reader header. On by default.
-    #[serde(default = "default_on")]
+    /// subject in the reader header. Off by default in the minimal UI.
+    #[serde(default)]
     pub(crate) account_chip: bool,
     /// Draw icons from the desktop's icon theme instead of Hylki's own
     /// (Settings → Appearance). Off: the app looks the same everywhere.
@@ -885,7 +885,7 @@ impl Default for PrivacyFile {
             folder_sort: FolderSort::default(),
             assistant: Default::default(),
             gravatar: false,
-            avatars: true,
+            avatars: false,
             own_mailbox_face: true,
             tag_row_tint: true,
             contact_book: String::new(),
@@ -915,7 +915,7 @@ impl Default for PrivacyFile {
             reader_mode: false,
             reader_switch: true,
             theme_switch: true,
-            account_chip: true,
+            account_chip: false,
             desktop_icons: false,
             reader_default: ReaderDefault::default(),
             reader_zoom: default_reader_zoom(),

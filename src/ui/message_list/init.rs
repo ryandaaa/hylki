@@ -68,7 +68,7 @@ impl MessageList {
             collapsing_threads: std::collections::HashMap::new(),
             query: String::new(),
             gravatar: false,
-            avatars: true,
+            avatars: false,
             sender_logos: false,
             preview_lines: 1,
             show_subject: true,
