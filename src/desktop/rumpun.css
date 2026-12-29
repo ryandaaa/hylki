@@ -56,7 +56,9 @@ window.hylki, window.rumpun-settings {
 .rumpun-workspace searchentry:focus-within { outline: 2px solid @rumpun_focus; }
 .rumpun-navigation .navigation-sidebar { background-color: transparent; }
 .rumpun-navigation .navigation-sidebar > row {
-  margin: 2px 9px;
+  margin: 1px 9px;
+  padding: 0;
+  min-height: 38px;
   border-radius: 9px;
 }
 .rumpun-navigation .navigation-sidebar > row:selected:not(.compose-row),
@@ -68,7 +70,7 @@ window.hylki, window.rumpun-settings {
   background-color: @rumpun_hover;
 }
 .rumpun-navigation row.compose-row { margin: 7px 10px 12px; border-radius: 12px; padding-top: 7px; padding-bottom: 7px; }
-.rumpun-navigation .folder-row { padding: 8px 10px; }
+.rumpun-navigation .folder-row { padding: 6px 10px; }
 .rumpun-navigation .rail-collapsed .folder-row { padding: 5px 2px; }
 .rumpun-navigation .rail-collapsed .navigation-sidebar > row { margin: 2px 3px; }
 .rumpun-navigation .rail-collapsed row.compose-row { padding: 0; }
@@ -118,3 +120,30 @@ window.hylki, window.rumpun-settings {
 .rumpun-settings .settings-side > row { border-radius: 10px; margin: 2px 8px; padding: 8px 12px; }
 .rumpun-settings .settings-side > row:selected { background-color: @rumpun_selected; color: @window_fg_color; }
 .rumpun-settings preferencesgroup > box > box > label.title { font-weight: 750; }
+
+/* Plain labels: categories remain legible without a pill or a tinted card. */
+.rumpun-workspace .message-row .tag-chip,
+.rumpun-workspace .message-row .tag-chip.label-chip,
+.rumpun-workspace .message-row .tag-chip.folder-chip,
+.rumpun-workspace .message-list > row:selected .message-row .tag-chip,
+.rumpun-reader .tag-chip {
+  background-color: transparent;
+  box-shadow: none;
+  color: @rumpun_muted;
+  opacity: 1;
+  padding: 0 2px;
+  font-size: .85em;
+  font-weight: 500;
+}
+.rumpun-settings .rumpun-settings-main {
+  background-color: @window_bg_color;
+  border-radius: 20px;
+  margin: 5px 10px 10px 0;
+}
+.rumpun-settings .rumpun-settings-main headerbar {
+  background-color: @window_bg_color;
+  border-bottom: 1px solid @rumpun_line;
+}
+.rumpun-reader .reader-empty {
+  background-color: @view_bg_color;
+}

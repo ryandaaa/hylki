@@ -58,10 +58,10 @@ jobs:
           mkdir -p out
           work=$(mktemp -d)
           dpkg-deb -R "$deb" "$work"
-          sed -i "s/^Version: .*/Version: ${ver}+rumpun1/" "$work/DEBIAN/control"
+          sed -i "s/^Version: .*/Version: ${ver}+rumpun2/" "$work/DEBIAN/control"
           install -Dm644 MINIMAL-UI.md "$work/usr/share/doc/hylki/MINIMAL-UI.md"
           install -Dm644 RUMPUN-UI.md "$work/usr/share/doc/hylki/RUMPUN-UI.md"
-          dpkg-deb --build --root-owner-group "$work" "out/hylki_${ver}+rumpun1_amd64.deb"
+          dpkg-deb --build --root-owner-group "$work" "out/hylki_${ver}+rumpun2_amd64.deb"
           rm -rf "$work"
           dpkg-deb -I out/*.deb
           (cd out && sha256sum *.deb > SHA256SUMS)

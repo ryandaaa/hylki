@@ -51,11 +51,10 @@ impl LegacySwitches {
 /// anyone having chosen it. Whether anything changed.
 pub(in crate::config) fn apply_new_defaults(file: &mut PrivacyFile) -> bool {
     let mut changed = false;
-    // The inset card for a lone message became the default on 2026-08-31
-    // (#153).
+    // The Rumpun default keeps lone messages full-bleed.
     if !file.single_card_default_applied {
         file.single_card_default_applied = true;
-        file.single_message_card = true;
+        file.single_message_card = super::default_single_message_card();
         changed = true;
     }
     // Grouping the list by date, the default since 1.44 (#435).

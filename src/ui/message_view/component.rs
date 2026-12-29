@@ -25,6 +25,8 @@ impl Component for MessageView {
             set_transition_type: gtk::StackTransitionType::None,
 
             add_named[Some("empty")] = &adw::StatusPage {
+                add_css_class: "compact",
+                add_css_class: "reader-empty",
                 // Drafts open in the editor, so the empty pane says so there.
                 #[watch]
                 set_icon_name: Some(if model.checked.0 > 0 {
@@ -37,13 +39,9 @@ impl Component for MessageView {
                 #[watch]
                 set_title: &model.empty_title(),
                 #[watch]
-                set_description: Some(if model.checked.0 > 0 {
-                    i18n("The actions above the list apply to all of them.")
-                } else if model.drafts_view {
-                    i18n("Choose a draft from the list to edit it here.")
-                } else {
-                    i18n("Choose a message from the list to read it here.")
-                }.as_str()),
+                set_description: (model.checked.0 > 0)
+                    .then(|| i18n("The actions above the list apply to all of them."))
+                    .as_deref(),
             },
 
             add_named[Some("message")] = &gtk::Box {

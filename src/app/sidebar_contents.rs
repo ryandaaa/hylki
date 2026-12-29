@@ -151,7 +151,7 @@ impl AppModel {
         if !self.contacts_enabled {
             // Switched off in Settings → Contacts: nowhere, in any layout.
             config::SectionPlacement::Off
-        } else if self.account_rail {
+        } else if self.account_rail || crate::desktop::theme::rumpun_active() {
             config::SectionPlacement::Footer
         } else if self.has_unified_section() {
             config::SectionPlacement::AboveAccounts

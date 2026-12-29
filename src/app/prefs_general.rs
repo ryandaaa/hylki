@@ -56,6 +56,7 @@ impl AppModel {
                     // pass later, as they are on a light/dark flip, so the
                     // lookups answer for the palette that just landed.
                     crate::desktop::theme::set(&id);
+                    self.rebuild_sidebar();
                     gtk::glib::idle_add_local_once(refresh_scheme_css);
                     self.save_settings();
                 }

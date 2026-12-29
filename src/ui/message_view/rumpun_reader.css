@@ -14,3 +14,14 @@ body:not(.hylki-conv) .hylki-embs { padding-inline: 34px; }
   body:not(.hylki-conv) .hylki-atts,
   body:not(.hylki-conv) .hylki-embs { padding-inline: 20px; }
 }
+
+/* Preserve folder and tag information as quiet text, including inline tag styles. */
+.hylki-tags .hylki-tag, .hylki-folder {
+  background: none !important;
+  color: inherit !important;
+  border: 0 !important;
+  font-size: .86em;
+  font-weight: 500;
+  opacity: .72;
+  padding: 0 2px;
+}

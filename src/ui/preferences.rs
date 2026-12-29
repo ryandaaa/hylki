@@ -362,6 +362,8 @@ impl Component for Preferences {
                 #[wrap(Some)]
                 #[name = "content_page"]
                 set_content = &adw::NavigationPage {
+                    add_css_class: "rumpun-settings-main",
+                    set_overflow: gtk::Overflow::Hidden,
                     set_title: &i18n("General"),
 
                     #[wrap(Some)]
