@@ -1,0 +1,120 @@
+/* Native Rumpun chrome. This provider is loaded only for Rumpun palettes.
+ * Keep the GTK/Adwaita layout, semantic status indicators, focus and actions. */
+window.hylki, window.rumpun-settings {
+  font-family: Onest, sans-serif;
+  color: @window_fg_color;
+  background-color: @rumpun_canvas;
+}
+.rumpun-navigation, .rumpun-navigation headerbar, .rumpun-navigation .sidebar {
+  background-color: @rumpun_canvas;
+  box-shadow: none;
+  border: none;
+}
+.rumpun-navigation headerbar {
+  min-height: 52px;
+  padding: 3px 10px;
+}
+.rumpun-navigation .app-title {
+  font-family: Onest, sans-serif;
+  font-size: 1.9em;
+  font-weight: 800;
+}
+.rumpun-navigation .focus-on .app-title { font-size: 1em; font-weight: 700; }
+.rumpun-workspace {
+  margin: 5px 10px 10px 0;
+  background-color: @window_bg_color;
+  border-radius: 22px;
+}
+.rumpun-workspace headerbar {
+  min-height: 52px;
+  background-color: @window_bg_color;
+  box-shadow: none;
+  border-bottom: 1px solid @rumpun_line;
+}
+.rumpun-workspace headerbar button.flat { border-radius: 9px; }
+.rumpun-workspace headerbar button.flat:hover { background-color: @rumpun_hover; }
+.rumpun-workspace .mail-split > separator {
+  background-color: @rumpun_line;
+  min-width: 1px;
+  box-shadow: none;
+  border: none;
+}
+.rumpun-list, .rumpun-list .message-list { background-color: @window_bg_color; }
+.rumpun-reader, .rumpun-reader .reader-pane, .rumpun-reader .reader-header,
+.rumpun-reader .reader-swap-still { background-color: @view_bg_color; }
+.rumpun-reader .reader-header { padding: 24px 34px 10px; }
+.rumpun-reader .reader-header.under-bar { padding-top: 16px; }
+.rumpun-reader .reader-subject { font-size: 2em; font-weight: 750; }
+.rumpun-reader .hylki-account-chip { background-color: transparent; color: @rumpun_muted; padding: 0; font-weight: 500; }
+.rumpun-workspace .list-search-row { margin: 7px 10px 8px; }
+.rumpun-workspace searchentry {
+  border-radius: 11px;
+  background-color: @rumpun_input;
+  box-shadow: none;
+  padding: 4px 10px;
+}
+.rumpun-workspace searchentry:focus-within { outline: 2px solid @rumpun_focus; }
+.rumpun-navigation .navigation-sidebar { background-color: transparent; }
+.rumpun-navigation .navigation-sidebar > row {
+  margin: 2px 9px;
+  border-radius: 9px;
+}
+.rumpun-navigation .navigation-sidebar > row:selected:not(.compose-row),
+.rumpun-navigation .navigation-sidebar > row:selected:hover:not(.compose-row) {
+  color: @sidebar_fg_color;
+  background-color: @rumpun_selected;
+}
+.rumpun-navigation .navigation-sidebar > row:hover:not(:selected):not(.compose-row) {
+  background-color: @rumpun_hover;
+}
+.rumpun-navigation row.compose-row { margin: 7px 10px 12px; border-radius: 12px; padding-top: 7px; padding-bottom: 7px; }
+.rumpun-navigation .folder-row { padding: 8px 10px; }
+.rumpun-navigation .rail-collapsed .folder-row { padding: 5px 2px; }
+.rumpun-navigation .rail-collapsed .navigation-sidebar > row { margin: 2px 3px; }
+.rumpun-navigation .rail-collapsed row.compose-row { padding: 0; }
+.rumpun-account-glyph { color: @rumpun_muted; min-width: 22px; }
+.rumpun-navigation .account-header { padding: 8px 10px; margin: 0 9px; }
+.rumpun-navigation .unread-badge:not(.unread-badge-mini) {
+  color: @rumpun_muted; background-color: transparent; box-shadow: none;
+  padding: 1px 4px; font-weight: 600; font-size: .88em;
+}
+.rumpun-workspace .message-row { margin: 2px 9px; border-radius: 11px; }
+.rumpun-workspace .message-row.no-avatar:not(.single-line) { padding: 12px 11px; }
+.rumpun-workspace .message-sender { font-weight: 600; }
+.rumpun-workspace .message-sender.unread, .rumpun-workspace .message-subject.unread { font-weight: 750; }
+.rumpun-workspace .message-subject { opacity: 1; font-size: 1em; font-weight: 550; }
+.rumpun-workspace .message-preview, .rumpun-workspace .message-date { opacity: 1; color: @rumpun_muted; }
+.rumpun-workspace .message-list > row:selected .message-row,
+.rumpun-workspace .message-list > row:selected:hover .message-row,
+.rumpun-workspace .message-list > row:selected:active .message-row,
+.rumpun-workspace .message-list:not(:focus-within):not(:backdrop) > row:selected .message-row {
+  background-color: @rumpun_selected; color: @window_fg_color;
+}
+.rumpun-workspace .message-list > row:selected .message-row label:not(.tag-chip) { color: @window_fg_color; opacity: 1; }
+.rumpun-workspace .message-list > row:selected .message-row label.message-preview,
+.rumpun-workspace .message-list > row:selected .message-row label.message-date:not(.overdue):not(.snoozed) { color: @rumpun_muted; }
+.rumpun-workspace .message-row .unread-dot,
+.rumpun-workspace .message-list > row:selected .message-row .unread-dot {
+  min-width: 6px; min-height: 6px; border-radius: 3px;
+  background-color: @rumpun_focus;
+}
+.rumpun-workspace .message-row.no-avatar .unread-dot { margin-top: 7px; margin-left: 1px; margin-right: 2px; }
+.rumpun-workspace .message-row.no-avatar:dir(rtl) .unread-dot { margin-right: 1px; margin-left: 2px; }
+.rumpun-workspace .message-list:focus-within > row:selected > .message-item.kbd-cursor:not(.swiping) .message-row {
+  box-shadow: inset 0 0 0 2px @rumpun_focus;
+}
+.rumpun-workspace .message-list > row:selected .message-row .thread-chip {
+  background-color: alpha(@window_fg_color, .08);
+}
+.rumpun-workspace .message-list > row:selected .message-row .thread-chip image { color: @window_fg_color; }
+.rumpun-workspace .message-list > row:selected .row-hover-actions button:not(.star-active) { color: @window_fg_color; }
+.rumpun-workspace .list-day-heading { margin: 12px 20px 4px; }
+.rumpun-workspace .calendar-title { font-weight: 750; font-size: 1.7em; }
+.rumpun-workspace .contacts-listbox > row:selected,
+.rumpun-workspace .contacts-listbox > row:selected:hover { background-color: @rumpun_selected; color: @window_fg_color; }
+.rumpun-workspace .contacts-listbox > row:selected box.header label { color: @window_fg_color; }
+.rumpun-settings headerbar { background-color: @rumpun_canvas; box-shadow: none; }
+.rumpun-settings .settings-side { background-color: @rumpun_canvas; }
+.rumpun-settings .settings-side > row { border-radius: 10px; margin: 2px 8px; padding: 8px 12px; }
+.rumpun-settings .settings-side > row:selected { background-color: @rumpun_selected; color: @window_fg_color; }
+.rumpun-settings preferencesgroup > box > box > label.title { font-weight: 750; }

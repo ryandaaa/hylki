@@ -134,6 +134,8 @@ build_deb() {
     arch="$(dpkg --print-architecture)"
     stage_payload "$stage"
     install -Dm755 "$stage/hylki" "$pkg/usr/bin/hylki"
+    install -Dm644 "$ROOT/resources/rumpun/Onest.ttf" "$pkg/usr/share/fonts/truetype/hylki/Onest.ttf"
+    install -Dm644 "$ROOT/resources/rumpun/OFL.txt" "$pkg/usr/share/doc/hylki/Onest-OFL.txt"
     install -Dm644 "$stage/$APP_ID.desktop" "$pkg/usr/share/applications/$APP_ID.desktop"
     install -Dm644 "$stage/$APP_ID.Calendar.desktop" "$pkg/usr/share/applications/$APP_ID.Calendar.desktop"
     install -Dm644 "$stage/$APP_ID.metainfo.xml" "$pkg/usr/share/metainfo/$APP_ID.metainfo.xml"
@@ -190,7 +192,7 @@ Architecture: $arch
 Maintainer: Hyprlab <hyprlab@proton.me>
 Installed-Size: $(du -sk --exclude=DEBIAN "$pkg" | cut -f1)
 Depends: $deps
-Recommends: gnome-keyring, gnupg, gpgsm, python3-nautilus
+Recommends: gnome-keyring, gnupg, gpgsm, python3-nautilus, evolution-data-server
 Conflicts: veem, vireo
 Replaces: veem, vireo
 Homepage: https://hylki.hyprlab.co

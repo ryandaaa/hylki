@@ -24,7 +24,7 @@ pub(super) fn sidebar_title() -> gtk::Stack {
     stack.set_transition_duration(180);
     stack.set_hhomogeneous(true);
     stack.set_vhomogeneous(true);
-    let label = gtk::Label::new(Some(crate::APP_NAME));
+    let label = gtk::Label::new(Some("hylki"));
     label.add_css_class("app-title");
     stack.add_named(&label, Some("title"));
     let pill = gtk::Button::with_label(&i18n("Disable"));
@@ -75,7 +75,7 @@ impl AppModel {
         let title = if on {
             i18n("Focus Mode")
         } else {
-            crate::APP_NAME.to_string()
+            "hylki".to_string()
         };
         for stack in [&self.sidebar_title, &self.peek_title] {
             if let Some(label) = stack.child_by_name("title").and_downcast::<gtk::Label>() {

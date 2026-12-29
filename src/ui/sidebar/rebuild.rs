@@ -48,6 +48,7 @@ impl Sidebar {
         }
         if !rail {
             self.build_footer(footer, self.collapsed, sender);
+            self.build_rumpun_shortcuts(footer, self.collapsed, sender);
             self.build_update_row(footer);
         }
         // Contacts open: its address books, and nothing of the mail.
@@ -642,6 +643,36 @@ impl Sidebar {
             footer.append(&list);
             self.footer_list = Some(list);
         }
+    }
+
+    fn build_rumpun_shortcuts(
+        &self,
+        footer: &gtk::Box,
+        compact: bool,
+        sender: &ComponentSender<Self>,
+    ) {
+        let list = gtk::ListBox::new();
+        list.set_selection_mode(gtk::SelectionMode::None);
+        list.add_css_class("navigation-sidebar");
+        list.add_css_class("sidebar-footer");
+        let tasks = self.show_calendar.then(|| self.footer_row(
+            "hylki-tasks-symbolic", &i18n("Tasks"), compact,
+        ));
+        if let Some(row) = &tasks {
+            list.append(row);
+        }
+        let settings = self.footer_row("emblem-system-symbolic", &i18n("Settings"), compact);
+        list.append(&settings);
+        let s = sender.clone();
+        list.connect_row_activated(move |_, row| {
+            let msg = if tasks.as_ref() == Some(row) {
+                SidebarOutput::TasksRequested
+            } else {
+                SidebarOutput::SettingsRequested
+            };
+            let _ = s.output(msg);
+        });
+        footer.append(&list);
     }
 
     fn build_outbox_row(&mut self, container: &gtk::Box, sender: &ComponentSender<Self>) {

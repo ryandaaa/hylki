@@ -136,7 +136,20 @@ impl Sidebar {
 
         let name_str = account_display_name(section);
 
-        let circle = account_circle(section, &name_str, 30);
+        let circle = if crate::desktop::theme::rumpun_active() && !self.collapsed {
+            let plain = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+            plain.add_css_class("rumpun-account-glyph");
+            let icon = gtk::Image::from_icon_name(if section.account.is_local() {
+                "computer-symbolic"
+            } else {
+                "avatar-default-symbolic"
+            });
+            icon.set_pixel_size(18);
+            plain.append(&icon);
+            plain
+        } else {
+            account_circle(section, &name_str, 30)
+        };
         // While this account's section is collapsed its Inbox row (and the
         // chip on it) is hidden inside the revealer, so surface the inbox
         // unread count on the avatar instead — mirroring how the collapsed

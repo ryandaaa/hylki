@@ -1,0 +1,122 @@
+name: Build Hylki Rumpun Debian 13
+on:
+  push:
+    branches: [rumpun-ui]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hylki-rumpun-debian
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    container: docker.io/library/rust:1-trixie
+    timeout-minutes: 90
+    env:
+      CARGO_BUILD_JOBS: "2"
+      CARGO_PROFILE_RELEASE_LTO: "off"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+      CARGO_PROFILE_RELEASE_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Debian 13 build dependencies
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+            build-essential pkg-config dpkg-dev gettext \
+            libgtk-4-dev libadwaita-1-dev libwebkitgtk-6.0-dev libpoppler-glib-dev \
+            libssl-dev libclang-dev libwayland-dev file
+          rustc --version
+          . /etc/os-release
+          test "$VERSION_ID" = 13
+      - name: Test modified configuration and reader
+        shell: bash
+        run: |
+          cargo test --release --locked --bin hylki -- privacy_toml --test-threads=1
+          cargo test --release --locked --bin hylki -- privacy_defaults_differ_only_in_the_applied_flags --test-threads=1
+          cargo test --release --locked --bin hylki -- settings_bundle --test-threads=1
+          cargo test --release --locked --bin hylki -- rumpun_look_tests --test-threads=1
+          cargo test --release --locked --bin hylki -- the_account_rail_comes_on_once --test-threads=1
+          cargo test --release --locked --bin hylki -- new_install_starts_with_the_new_message_button --test-threads=1
+          cargo test --release --locked --bin hylki -- leftover_settings_get_a_new_installs_look_once --test-threads=1
+          cargo test --release --locked --bin hylki -- ui::message_view::tests::characterization --test-threads=1
+          cargo test --release --locked --bin hylki -- every_card_carries_its_recipients_escaped_and_collapsed --test-threads=1
+      - name: Build native Debian package
+        shell: bash
+        run: |
+          tools/build-packages.sh deb
+          deb=$(find packaging/out -maxdepth 1 -name 'hylki_*_amd64.deb' -print -quit)
+          test -n "$deb"
+          test "$(dpkg-deb -f "$deb" Architecture)" = amd64
+          ver=$(dpkg-deb -f "$deb" Version)
+          mkdir -p out
+          work=$(mktemp -d)
+          dpkg-deb -R "$deb" "$work"
+          sed -i "s/^Version: .*/Version: ${ver}+rumpun1/" "$work/DEBIAN/control"
+          install -Dm644 MINIMAL-UI.md "$work/usr/share/doc/hylki/MINIMAL-UI.md"
+          install -Dm644 RUMPUN-UI.md "$work/usr/share/doc/hylki/RUMPUN-UI.md"
+          dpkg-deb --build --root-owner-group "$work" "out/hylki_${ver}+rumpun1_amd64.deb"
+          rm -rf "$work"
+          dpkg-deb -I out/*.deb
+          (cd out && sha256sum *.deb > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hylki-rumpun-debian13-amd64
+          path: out/
+          if-no-files-found: error
+          retention-days: 14
+  package-check:
+    needs: build
+    runs-on: ubuntu-24.04
+    container: docker.io/library/debian:13
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: hylki-rumpun-debian13-amd64
+      - name: Verify checksum and install in clean Debian 13
+        run: |
+          sha256sum -c SHA256SUMS
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ./hylki_*_amd64.deb file
+          file /usr/bin/hylki | grep -q 'x86-64'
+          if ldd /usr/bin/hylki | grep 'not found'; then exit 1; fi
+          dpkg -s hylki | grep -q '^Status: install ok installed'
+
+  visual-check:
+    needs: build
+    runs-on: ubuntu-24.04
+    container: docker.io/library/debian:13
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: hylki-rumpun-debian13-amd64
+          path: package
+      - name: Install exact package and render native demo
+        shell: bash
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ./package/hylki_*_amd64.deb xvfb xauth dbus-x11 file fontconfig evolution-data-server
+          fc-cache -f
+          fc-match Onest | grep -i Onest
+          mkdir -p visual
+          chmod 777 visual
+          useradd -m -s /bin/bash tester
+          runuser -u tester -- bash tools/rumpun-visual-smoke.sh "$PWD/visual"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hylki-rumpun-native-renders
+          path: visual/
+          if-no-files-found: warn
+          retention-days: 14

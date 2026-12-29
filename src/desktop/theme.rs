@@ -27,6 +27,11 @@ use crate::desktop::theme_palettes::THEMES;
 /// The stock GNOME look: no palette of our own, just libadwaita and the
 /// desktop's accent color. The default, and what "no theme" saves as.
 pub(crate) const SYSTEM_ID: &str = "system";
+pub(crate) const RUMPUN_ID: &str = "rumpun";
+
+#[path = "rumpun_palettes.rs"]
+mod rumpun_palettes;
+use rumpun_palettes::RUMPUN_THEMES;
 
 /// One palette — a theme's colors for a single appearance (light or dark).
 ///
@@ -102,8 +107,8 @@ impl Theme {
 
 /// Every bundled theme, in picker order. The stock look is not in here: it
 /// is the absence of a theme, and the picker lists it first itself.
-pub(crate) fn catalog() -> &'static [Theme] {
-    THEMES
+pub(crate) fn catalog() -> Vec<&'static Theme> {
+    RUMPUN_THEMES.iter().chain(THEMES.iter()).collect()
 }
 
 /// The theme with this id, or `None` for the stock look (and for an id from
@@ -112,7 +117,7 @@ fn find(id: &str) -> Option<&'static Theme> {
     if id.is_empty() || id == SYSTEM_ID {
         return None;
     }
-    THEMES.iter().find(|t| t.id == id)
+    RUMPUN_THEMES.iter().chain(THEMES.iter()).find(|t| t.id == id)
 }
 
 thread_local! {
@@ -172,6 +177,10 @@ pub(crate) fn set(id: &str) {
 }
 
 /// The active theme's id (`""` before `install`, [`SYSTEM_ID`] for stock).
+pub(crate) fn rumpun_active() -> bool {
+    current().starts_with(RUMPUN_ID)
+}
+
 fn current() -> String {
     CURRENT.with(|c| c.borrow().clone())
 }
@@ -192,7 +201,13 @@ pub(crate) fn connect_changed(f: impl Fn() -> bool + 'static) {
 /// Load the active palette (or nothing at all) into the provider.
 fn repaint() {
     let dark = adw::StyleManager::default().is_dark();
-    let css = palette(dark).map(|p| css(p, dark)).unwrap_or_default();
+    let mut css = palette(dark).map(|p| css(p, dark)).unwrap_or_default();
+    if rumpun_active() {
+        if let Some(p) = palette(dark) {
+            css.push_str(&format!("\n@define-color rumpun_canvas {};\n@define-color rumpun_selected {};\n@define-color rumpun_hover {};\n@define-color rumpun_muted {};\n@define-color rumpun_focus {};\n@define-color rumpun_line {};\n@define-color rumpun_input {};\n", p.canvas, p.sidebar_row_selected, p.sidebar_row_hover, p.text_muted, p.focus, p.border, p.input));
+            css.push_str(include_str!("rumpun.css"));
+        }
+    }
     PROVIDER.with(|p| {
         if let Some(provider) = p.borrow().as_ref() {
             provider.load_from_string(&css);

@@ -26,7 +26,7 @@ pub(super) fn wrapper_css(
         success,
     } = colors;
     let ftype_css = ftype_css(scheme == "dark", error);
-    format!(
+    let mut css = format!(
         "\
          :root{{color-scheme:{scheme};}}\
          /* The theme's own foreground, not the page's black: the chips\
@@ -406,7 +406,11 @@ pub(super) fn wrapper_css(
          .hylki-rcpt-toggle:hover,.hylki-rcpt-toggle.open:hover{{background:color-mix(in srgb,currentColor 10%,transparent);}}\
          .hylki-rcpt-toggle:focus-visible{{outline:2px solid currentColor;outline-offset:1px;}}\
          "
-    )
+    );
+    if crate::desktop::theme::rumpun_active() {
+        css.push_str(include_str!("rumpun_reader.css"));
+    }
+    css
 }
 
 /// The attachment chips' file-type icons in the theme's colors (#651): a

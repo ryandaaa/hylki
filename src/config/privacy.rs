@@ -497,6 +497,9 @@ pub(crate) struct PrivacyFile {
     /// Empty — a file written before themes existed — means the same.
     #[serde(default)]
     pub(crate) theme: String,
+    /// An existing stock profile adopts the Rumpun chrome once.
+    #[serde(default)]
+    pub(crate) rumpun_look_applied: bool,
     /// Lines of message text shown under the subject in the list: 0 turns the
     /// preview off entirely, and stops it being fetched.
     #[serde(default = "default_preview_lines")]
@@ -562,8 +565,8 @@ pub(crate) struct PrivacyFile {
     #[serde(default)]
     pub(crate) date_groups_default_applied: bool,
     /// The search field stays above the list instead of hiding behind the
-    /// search button (#446). Off by default.
-    #[serde(default)]
+    /// search button (#446). On by default in Rumpun.
+    #[serde(default = "default_on")]
     pub(crate) list_search_open: bool,
     /// A Recently Read button beside the list's search button (#824). Off
     /// by default.
@@ -855,7 +858,7 @@ impl Default for PrivacyFile {
             unified_chips: UnifiedChips::default(),
             unified_kinds: UnifiedKinds::default(),
             show_accounts: true,
-            account_rail: true,
+            account_rail: false,
             account_rail_default_applied: true,
             hover_button_default_applied: true,
             section_style: SectionStyle::default(),
@@ -983,13 +986,14 @@ impl Default for PrivacyFile {
             message_totals: false,
             trash_junk_unread: false,
             trash_mark_read: false,
-            compose_button: false,
+            compose_button: true,
             refresh_bottom: false,
             rail_hold_lists: false,
             rail_fold: RailFold::default(),
             app_theme: AppTheme::default(),
             text_scale: default_text_scale(),
             theme: String::new(),
+            rumpun_look_applied: true,
             preview_lines: default_preview_lines(),
             list_layout: ListLayout::Automatic,
             list_columns: default_list_columns(),
@@ -1005,7 +1009,7 @@ impl Default for PrivacyFile {
             list_folded_days: Default::default(),
             mail_ages: Default::default(),
             date_groups_default_applied: true,
-            list_search_open: false,
+            list_search_open: true,
             list_recent_button: false,
             contacts_search_open: false,
             contact_names: false,
@@ -1048,12 +1052,72 @@ pub(crate) fn load_privacy() -> PrivacyFile {
     };
     let mut file = toml::from_str::<PrivacyFile>(&text).unwrap_or_default();
     let moved = toml::from_str::<LegacySwitches>(&text).is_ok_and(|old| old.place(&mut file));
-    if apply_new_defaults(&mut file) || moved {
+    let upgraded = apply_new_defaults(&mut file);
+    let rumpun = apply_rumpun_look(&mut file);
+    if upgraded || moved || rumpun {
         if let Ok(toml) = toml::to_string_pretty(&file) {
             let _ = write_private(&path, &toml);
         }
     }
     file
+}
+
+/// One-shot, presentation-only upgrade. Explicit non-stock palettes and
+/// customized sidebar combinations stay intact; System remains selectable.
+fn apply_rumpun_look(file: &mut PrivacyFile) -> bool {
+    if file.rumpun_look_applied {
+        return false;
+    }
+    file.rumpun_look_applied = true;
+    if file.theme.is_empty() || file.theme == crate::desktop::theme::SYSTEM_ID {
+        file.theme = crate::desktop::theme::RUMPUN_ID.to_string();
+        if file.account_rail && !file.compose_button && !file.list_search_open {
+            file.account_rail = false;
+            file.compose_button = true;
+            file.list_search_open = true;
+        }
+    }
+    true
+}
+
+#[cfg(test)]
+mod rumpun_look_tests {
+    use super::*;
+
+    #[test]
+    fn stock_upgrade_is_visual_and_only_runs_once() {
+        let mut file = PrivacyFile {
+            theme: "system".into(),
+            rumpun_look_applied: false,
+            account_rail: true,
+            compose_button: false,
+            list_search_open: false,
+            auto_remote_content: false,
+            ..PrivacyFile::default()
+        };
+        assert!(apply_rumpun_look(&mut file));
+        assert_eq!(file.theme, "rumpun");
+        assert!(!file.account_rail && file.compose_button && file.list_search_open);
+        assert!(!file.auto_remote_content);
+        file.theme = "system".into();
+        assert!(!apply_rumpun_look(&mut file));
+        assert_eq!(file.theme, "system");
+    }
+
+    #[test]
+    fn custom_palette_and_layout_are_preserved() {
+        let mut file = PrivacyFile {
+            theme: "custom".into(),
+            rumpun_look_applied: false,
+            account_rail: true,
+            compose_button: false,
+            list_search_open: false,
+            ..PrivacyFile::default()
+        };
+        assert!(apply_rumpun_look(&mut file));
+        assert_eq!(file.theme, "custom");
+        assert!(file.account_rail && !file.compose_button && !file.list_search_open);
+    }
 }
 
 impl PrivacyFile {

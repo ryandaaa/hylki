@@ -174,6 +174,7 @@ impl AppModel {
             app_theme: self.app_theme,
             text_scale: self.text_scale,
             theme: self.theme.clone(),
+            rumpun_look_applied: true,
             show_unified: self.show_unified_pref,
             unified_enabled: self.unified_enabled,
             unified_chip: self.unified_chips.all_inboxes,

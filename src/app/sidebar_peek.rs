@@ -202,7 +202,7 @@ impl AppModel {
             .map(|w| w.width() as f64)
             .filter(|w| *w > 1.0)
             .unwrap_or(if collapsing {
-                256.0
+                super::account_rail::SIDEBAR_WIDTH
             } else {
                 SIDEBAR_RAIL_WIDTH
             });

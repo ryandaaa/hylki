@@ -354,6 +354,8 @@ pub(super) fn sidebar_output_msg(out: SidebarOutput) -> AppMsg {
         SidebarOutput::ToggleAccountTags(id) => AppMsg::ToggleAccountTags(id),
         SidebarOutput::AttachmentsSelected => AppMsg::ShowAttachments,
         SidebarOutput::CalendarSelected => AppMsg::ShowCalendar,
+        SidebarOutput::TasksRequested => AppMsg::ToggleTaskPanel,
+        SidebarOutput::SettingsRequested => AppMsg::OpenPreferences,
         SidebarOutput::ContactsClicked => AppMsg::OpenContacts,
         SidebarOutput::RefreshRequested => AppMsg::Refresh,
         SidebarOutput::StatusBarRequested => AppMsg::ToggleNotifications,

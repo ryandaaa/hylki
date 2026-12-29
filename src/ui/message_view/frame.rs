@@ -36,10 +36,14 @@ pub(crate) fn theme_grounds_for(
             // subject block) sits on. A full-bleed single message paints
             // its in-document header this color so subject and header
             // read as one surface.
-            let chrome = style
-                .lookup_color("window_bg_color")
-                .map(|w| hex(w.red(), w.green(), w.blue()))
-                .unwrap_or_else(|| (if dark { CHROME.1 } else { CHROME.0 }).to_string());
+            let chrome = if crate::desktop::theme::rumpun_active() {
+                ground.clone()
+            } else {
+                style
+                    .lookup_color("window_bg_color")
+                    .map(|w| hex(w.red(), w.green(), w.blue()))
+                    .unwrap_or_else(|| (if dark { CHROME.1 } else { CHROME.0 }).to_string())
+            };
             return (ground, page, chrome);
         }
     }

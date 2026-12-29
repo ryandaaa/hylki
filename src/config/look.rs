@@ -133,11 +133,11 @@ pub(crate) fn load_text_scale() -> u32 {
     }
 }
 
-/// The appearance theme's id; "system" (the stock look) when unset.
+/// The appearance theme id; the Rumpun palette when unset.
 pub(crate) fn load_theme() -> String {
     let id = load_privacy().theme;
     if id.is_empty() {
-        crate::desktop::theme::SYSTEM_ID.to_string()
+        crate::desktop::theme::RUMPUN_ID.to_string()
     } else {
         id
     }

@@ -343,6 +343,8 @@ pub(crate) enum SidebarOutput {
     AttachmentsSelected,
     /// The calendar was selected.
     CalendarSelected,
+    TasksRequested,
+    SettingsRequested,
     /// The "Contacts" row was clicked — open the contacts browser.
     ContactsClicked,
     OutboxSelected,

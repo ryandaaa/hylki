@@ -76,7 +76,7 @@ fn messages_share_one_window_once() {
 }
 
 /// The account rail comes on once for a file from before it; afterwards
-/// it stays as it is set, and a new install starts with it.
+/// it stays as it is set; Rumpun uses the classic sidebar on new installs.
 #[test]
 fn the_account_rail_comes_on_once() {
     let mut old: PrivacyFile = toml::from_str("show_accounts = true\n").unwrap();
@@ -89,7 +89,7 @@ fn the_account_rail_comes_on_once() {
     super::apply_new_defaults(&mut had_it);
     assert!(had_it.account_rail);
     let fresh = PrivacyFile::default();
-    assert!(fresh.account_rail);
+    assert!(!fresh.account_rail);
 }
 
 /// The keyring thread runs what is queued in order, a call made from

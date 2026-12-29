@@ -293,6 +293,7 @@ impl Component for Preferences {
 
     view! {
         adw::Window {
+            add_css_class: "rumpun-settings",
             set_modal: false,
             set_default_width: 920,
             // The same size every time: the two-pane layout (#141) fits its

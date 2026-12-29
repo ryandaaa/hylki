@@ -1,7 +1,5 @@
-account_rail: default true, empty file false
 account_rail_default_applied: default true, empty file false
 actions_place: default "right", empty file "under"
-compose_button: default false, empty file true
 contacts_footer_default_applied: default true, empty file false
 contacts_placement: default "footer", empty file "all_inboxes"
 date_groups_default_applied: default true, empty file false
@@ -13,6 +11,7 @@ list_layout: default "automatic", empty file "cards"
 message_tabs: default true, empty file false
 message_tabs_default_applied: default true, empty file false
 new_install_look_applied: default true, empty file false
+rumpun_look_applied: default true, empty file false
 sidebar_hover_expand: default true, empty file false
 single_key_shortcuts: default true, empty file false
 tags_placement: default "above_accounts", empty file "all_inboxes"

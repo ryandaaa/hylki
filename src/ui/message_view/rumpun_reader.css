@@ -1,0 +1,16 @@
+/* Only the locally generated reader wrapper, never sender-authored HTML. */
+body { font-family: Onest, system-ui, sans-serif; line-height: 1.65; }
+body:not(.hylki-conv) .hylki-msg-hdr {
+  padding: 12px 34px 16px;
+}
+body:not(.hylki-conv) .hylki-pan { margin-inline: 14px; }
+body:not(.hylki-conv) .hylki-atts { padding-inline: 34px; padding-bottom: 18px; }
+body:not(.hylki-conv) .hylki-embs { padding-inline: 34px; }
+.hylki-from { font-weight: 750; }
+.hylki-addr, .hylki-date { opacity: .72; }
+@media (max-width: 620px) {
+  body:not(.hylki-conv) .hylki-msg-hdr { padding-inline: 20px; }
+  body:not(.hylki-conv) .hylki-pan { margin-inline: 0; }
+  body:not(.hylki-conv) .hylki-atts,
+  body:not(.hylki-conv) .hylki-embs { padding-inline: 20px; }
+}

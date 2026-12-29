@@ -261,6 +261,7 @@ impl SimpleComponent for AppModel {
 
                     #[wrap(Some)]
                     set_sidebar = &adw::ToolbarView {
+                        add_css_class: "rumpun-navigation",
                         // Laid out like the expanded sidebar's header: Refresh
                         // top-left, the title centred, the menu top-right.
                         #[name = "peek_header"]
@@ -313,6 +314,7 @@ impl SimpleComponent for AppModel {
 
                     #[wrap(Some)]
                     set_sidebar = &adw::ToolbarView {
+                        add_css_class: "rumpun-navigation",
                         #[name = "sidebar_header"]
                         add_top_bar = &adw::HeaderBar {
                             add_css_class: "flat",
@@ -373,6 +375,8 @@ impl SimpleComponent for AppModel {
                     #[wrap(Some)]
                     #[name = "content_stack"]
                     set_content = &gtk::Stack {
+                        add_css_class: "rumpun-workspace",
+                        set_overflow: gtk::Overflow::Hidden,
                         set_hexpand: true,
                         // Only the page on show asks for width: the
                         // gallery's columns would hold the window wide
@@ -429,6 +433,7 @@ impl SimpleComponent for AppModel {
                             },
                             #[wrap(Some)]
                             set_child = &adw::ToolbarView {
+                            add_css_class: "rumpun-list",
                             #[name = "list_header"]
                             add_top_bar = &adw::HeaderBar {
                                 add_css_class: "flat",
@@ -607,6 +612,7 @@ impl SimpleComponent for AppModel {
                             set_visible: model.reader_pane_shown(),
                             #[wrap(Some)]
                             set_child = &adw::ToolbarView {
+                            add_css_class: "rumpun-reader",
                             #[name = "reader_header"]
                             add_top_bar = &adw::HeaderBar {
                                 // Below the list the window's controls are
@@ -635,6 +641,30 @@ impl SimpleComponent for AppModel {
                                     #[watch]
                                     set_active: model.side_panel_shown() == Some(SidePanel::Day),
                                     connect_clicked[sender] => move |_| sender.input(AppMsg::ToggleDayPanel),
+                                },
+                                // Rumpun's appearance shortcut uses the existing
+                                // preference dispatch, including its persistence.
+                                pack_end = &gtk::Button {
+                                    add_css_class: "flat",
+                                    add_css_class: "rumpun-theme-toggle",
+                                    #[watch]
+                                    set_icon_name: if adw::StyleManager::default().is_dark() {
+                                        "weather-clear-symbolic"
+                                    } else {
+                                        "weather-clear-night-symbolic"
+                                    },
+                                    set_tooltip_text: Some(i18n("Toggle light/dark appearance").as_str()),
+                                    #[watch]
+                                    set_visible: !model.phone.on && !model.controls_in_list(),
+                                    connect_clicked[sender] => move |_| {
+                                        sender.input(AppMsg::Pref(crate::ui::preferences::PrefOutput::SetAppTheme(
+                                            if adw::StyleManager::default().is_dark() {
+                                                config::AppTheme::Light
+                                            } else {
+                                                config::AppTheme::Dark
+                                            }
+                                        )));
+                                    },
                                 },
                                 // Then the overflow ⋯ that stands in for the
                                 // action buttons while collapsed.

@@ -158,8 +158,8 @@ fn settle_at(path: Option<PathBuf>, new_install: bool) {
         return;
     };
     let file = PrivacyFile {
-        // Off for new installs since 2.3.
-        compose_button: !new_install,
+        // Rumpun puts Compose in the sidebar on new installs too.
+        compose_button: true,
         // At the right for new installs since 2.3 (#838).
         actions_place: if new_install {
             ActionsPlace::Right
@@ -175,10 +175,9 @@ fn settle_at(path: Option<PathBuf>, new_install: bool) {
 mod tests {
     use super::*;
 
-    /// The New Message button is off for a new install alone: one from
-    /// before, with a file or without, keeps what it had.
+    /// New installs include Compose; existing settings files are untouched.
     #[test]
-    fn only_a_new_install_starts_without_the_new_message_button() {
+    fn new_install_starts_with_the_new_message_button() {
         let dir = std::env::temp_dir().join(format!("hylki-settle-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let read = |path: &PathBuf| -> PrivacyFile {
@@ -186,11 +185,11 @@ mod tests {
         };
         let path = dir.join("new/privacy.toml");
         settle_at(Some(path.clone()), true);
-        assert!(!read(&path).compose_button);
+        assert!(read(&path).compose_button);
         assert_eq!(read(&path).actions_place, ActionsPlace::Right);
         // The next launch finds the accounts the first one added.
         settle_at(Some(path.clone()), false);
-        assert!(!read(&path).compose_button);
+        assert!(read(&path).compose_button);
         assert_eq!(read(&path).actions_place, ActionsPlace::Right);
 
         let path = dir.join("older/privacy.toml");
@@ -217,7 +216,7 @@ mod tests {
         let mut file: PrivacyFile = toml::from_str("threading = false\n").unwrap();
         assert!(!file.toolbar_fold_right && file.compose_button);
         assert!(apply_new_install_look(&mut file));
-        assert!(file.toolbar_fold_right && !file.compose_button);
+        assert!(file.toolbar_fold_right && file.compose_button);
         assert_eq!(file.actions_place, ActionsPlace::Right);
         // Not part of the look: what was chosen stays.
         assert!(!file.threading);
